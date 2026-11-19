@@ -1,11 +1,11 @@
 const loader = document.querySelector("#loader");
 
 const API_URL = "https://api.deadlock-api.com";
-const getHeroes = () => getJSON("v1/assets/heroes", { only_active: true });
-const getHero = (id) => getJSON(`v1/assets/heroes/${id}`);
-const getItem = (n) => getJSON(`v1/assets/items/${n}`);
-const getItemsByHero = (id) => getJSON(`v1/assets/items/by-hero-id/${id}`);
-const getAbilityStats = (id) => getJSON("v1/analytics/ability-order-stats", { hero_id: id, game_mode: "normal", min_matches: 100 });
+const getHeroes = () => getJSON("v1/assets/heroes", { only_active: true, language: "french" });
+const getHero = (id) => getJSON(`v1/assets/heroes/${id}`, { language: "french" });
+const getItem = (n) => getJSON(`v1/assets/items/${n}`, { language: "french" });
+const getItemsByHero = (id) => getJSON(`v1/assets/items/by-hero-id/${id}`, { language: "french" });
+const getAbilityStats = (id) => getJSON("v1/analytics/ability-order-stats", { hero_id: id, game_mode: "normal", min_matches: 100, language: "french" });
 
 async function getJSON(endpoint, params = {}) {
     // On transforme les paramètres stockés dans un objet en un string

@@ -1,3 +1,4 @@
+// filterDesc permet de filtrer la description d'une abilité, pour ne garder que la partie qui nous intéresse
 function filterDesc(description) {
     return [description?.desc, description?.active, description?.passive]
         .filter(Boolean)

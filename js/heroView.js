@@ -87,7 +87,7 @@ function renderAbilities(list, abilities) {
                         <img class="ability-icon" src="${ability.image}" alt="${ability.name}">
                         <div class="ability-text">
                             <h3 class="ability-name">${ability.name}</h3>
-                            <p class="ability-desc">${ability.slot === 4 ? "Ultime · " : ""}${ability.description.desc ? ability.description.desc : "Passive: " + ability.description.passive + "<br><br>" + ability.description.active}</p>
+                            <p class="ability-desc">${ability.description === "" ? "Aucune description disponible." : ability.description}</p>
                         </div>  
                     </li>`
     ).join("");

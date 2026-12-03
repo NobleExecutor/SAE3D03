@@ -1,3 +1,9 @@
+function filterDesc(description) {
+    return [description?.desc, description?.active, description?.passive]
+        .filter(Boolean)
+        .join("<br>");
+}
+
 async function loadHero(id) {
     // Promise.all permet d'attendre la réponse des 3 requêtes avant de procéder
     const [hero, items, stats] = await Promise.all([
@@ -26,7 +32,7 @@ async function loadHero(id) {
                 slot: index + 1,
                 name: item.name,
                 image: item.image,
-                description: item.description
+                description: filterDesc(item.description)
             };
             
             // Un objet JS ne garde pas l'ordre dans lequel ses clés sont ajoutés, mais les tries (ici numériquement) Alternative : new Map() ?

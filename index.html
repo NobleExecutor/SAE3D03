@@ -96,8 +96,19 @@
                 </div>
 
                 <!-- Placeholder du modèle 3D : image de la carte du héros en attendant les .glb -->
-                <model-viewer class="hero-model" src="" ar ar-modes="webxr scene-viewer quick-look" camera-controls
-                    tone-mapping="neutral" shadow-intensity="1" autoplay> </model-viewer>
+                <model-viewer
+                    class="hero-model"
+                    src=""
+                    auto-rotate
+                    rotation-per-second="20deg"
+                    auto-rotate-delay="0"
+                    ar
+                    ar-modes="webxr scene-viewer quick-look"
+                    camera-controls
+                    tone-mapping="neutral"
+                    shadow-intensity="1"
+                    autoplay>
+                </model-viewer>
 
 
                 <p class="hero-lore"></p>

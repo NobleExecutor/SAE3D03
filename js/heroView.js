@@ -109,7 +109,7 @@ function renderHeroView(view, hero, abilities) {
     modelViewer.setAttribute("src", hero.models.hero_select);
 
     // Le lore de l'API contient des <br> : on garde le premier paragraphe seulement
-    const lore = hero.description?.lore ?? "";
+    const lore = hero.description?.lore ?? "Pas de description disponible.";
     view.querySelector(".hero-lore").innerHTML = lore.split(/<br\s*\/?>\s*<br\s*\/?>/)[0];
 
     renderAbilities(view.querySelector(".ability-list"), abilities);

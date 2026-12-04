@@ -1,4 +1,5 @@
 const loader = document.querySelector("#loader");
+let pendingRequests = 0; // le loader reste affiché tant qu'au moins une requête est en cours
 
 const API_URL = "https://api.deadlock-api.com";
 const getHeroes = () => getJSON("v1/assets/heroes", { only_active: true, language: "french" });
@@ -14,6 +15,9 @@ async function getJSON(endpoint, params = {}) {
         .join("&");
 
     const url = query ? `${API_URL}/${endpoint}?${query}` : `${API_URL}/${endpoint}`;
+
+    pendingRequests++;
+    loader.hidden = false;
 
     try {
         const response = await fetch(url);
@@ -32,8 +36,9 @@ async function getJSON(endpoint, params = {}) {
         throw error;
     }
 
-    // Enlève le loader une fois la réponse reçu (réussis ou non) (à déplacer plus tard)
+    // Enlève le loader quand plus aucune requête n'est en cours (réussies ou non)
     finally {
-        loader.hidden = true;
+        pendingRequests--;
+        if (pendingRequests === 0) loader.hidden = true;
     }
 }

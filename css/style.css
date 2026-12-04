@@ -47,10 +47,27 @@ p {
     white-space: nowrap;
 }
 
-.loader-wrapper {
+/* Loader : voile sombre au-dessus de la page, le visuel reste visible derrière */
+.loader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
     display: flex;
     justify-content: center;
     align-items: center;
+    background: rgb(14 15 18 / 70%);
+    backdrop-filter: blur(2px);
+    animation: loader-fade-in 0.2s ease-out;
+}
+
+/* hidden est écrasé par display: flex : on le rétablit */
+.loader-overlay[hidden] {
+    display: none;
+}
+
+@keyframes loader-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 /* ---------- Landing ---------- */

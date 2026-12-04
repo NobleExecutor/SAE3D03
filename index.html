@@ -37,11 +37,13 @@
         </div>
 
         <div class="char-grid"></div>
-        <div class="loader-wrapper">
-            <l-bouncy size="45" speed="1.75" color="var(--text-primary)" id="loader"></l-bouncy>
-        </div>
         <p class="char-empty" hidden>Aucun héros ne correspond à cette recherche.</p>
     </main>
+
+    <!-- Loader : voile sombre par-dessus la page pendant les requêtes API (grille, puis vue héros) -->
+    <div id="loader" class="loader-overlay" role="status" aria-label="Chargement">
+        <l-bouncy size="45" speed="1.75" color="var(--text-primary)"></l-bouncy>
+    </div>
 
     <section id="heroView" class="hero-view" hidden>
         <!-- Barre haute : retour et filtres (statiques pour l'instant) -->

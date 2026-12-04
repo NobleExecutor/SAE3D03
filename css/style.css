@@ -34,6 +34,10 @@ p {
     margin: 0;
 }
 
+.hidden {
+    display: none;
+}
+
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -469,10 +473,23 @@ h1 {
     font-weight: 600;
 }
 
-.hero-lore {
+.hero-lore,
+.hero-lore-extended {
     font-size: 12px;
     line-height: 1.4;
     color: var(--text-muted);
+}
+
+#extendBtn {
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 800;
+    width: fit-content;
+}
+
+#extendBtn:hover {
+    cursor: pointer;
+    text-decoration: underline;
 }
 
 /* Stats globales : 3 tuiles */

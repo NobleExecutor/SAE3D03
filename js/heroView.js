@@ -110,10 +110,28 @@ function renderHeroView(view, hero, abilities) {
 
     // Le lore de l'API contient des <br> : on garde le premier paragraphe seulement
     const lore = hero.description?.lore ?? "Pas de description disponible.";
-    view.querySelector(".hero-lore").innerHTML = lore.split(/<br\s*\/?>\s*<br\s*\/?>/)[0];
+    let loreArray = lore.split(/<br\s*\/?>\s*<br\s*\/?>/);
+    view.querySelector(".hero-lore").innerHTML = loreArray[0];
+    if (loreArray.length <= 1) {
+        view.querySelector("#extendBtn").hidden = true;
+    }
+    view.querySelector(".hero-lore-extended").innerHTML = loreArray
+        .slice(1)
+        .map(paragraphe => `<p>${paragraphe}</p>`)
+        .join("<br>");
 
     renderAbilities(view.querySelector(".ability-list"), abilities);
     drawTreeSkeleton(view.querySelector(".tree-svg"), hero);
 
     document.title = `${hero.name} · SAE3D03`;
 }
+
+const extendBtn = document.querySelector("#extendBtn");
+const extendedLore = document.querySelector(".hero-lore-extended");
+extendBtn.addEventListener("click", () => {
+    extendedLore.classList.toggle("hidden");
+    extendBtn.textContent = "Voir moins";
+    if (extendedLore.classList.contains("hidden")) {
+        extendBtn.textContent = "Voir plus";
+    }
+});

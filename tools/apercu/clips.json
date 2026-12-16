@@ -955,6 +955,7 @@
     "nom": "Baba",
     "modele": "models/heroes_wip/baba/baba.vmdl",
     "clips": {
+      "ability_bench_sleep_idle": 7.83,
       "item_stand_idle": 4,
       "out_of_combat_stand_idle": 4,
       "outofcombat_stand_idle": 4,
@@ -963,7 +964,7 @@
       "pigeon_calm_idle_03": 4,
       "sleep_idle": 7.83,
       "ui_main_menu": 0,
-      "ui_shop": 0,
+      "ui_shop": 15,
       "weapon_stand_idle": 4
     }
   },

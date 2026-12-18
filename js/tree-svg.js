@@ -49,14 +49,15 @@ function mixColors(a, b, t) {
     return a.map((channel, i) => Math.round(channel + (b[i] - channel) * t));
 }
 
-// Couleur selon l'écart au niveau (−3 à +3 points), ternie par la fragilité
-function branchColor(node) {
+// Couleur selon l'écart au niveau (−3 à +3 points), ternie par la fragilité.
+// wither = part du flétrissement appliquée : 0 = branche encore saine, 1 = état final
+function branchColor(node, wither = 1) {
     const { deltaScale } = TREE_CONFIG;
     const t = Math.min(1, Math.max(-1, node.delta / deltaScale));
     const [red, yellow, green] = WINRATE_COLORS;
     const color = t < 0 ? mixColors(yellow, red, -t) : mixColors(yellow, green, t);
 
-    return `rgb(${mixColors(color, WITHERED_COLOR, node.weakness * 0.55).join(" ")})`;
+    return `rgb(${mixColors(color, WITHERED_COLOR, node.weakness * wither * 0.55).join(" ")})`;
 }
 
 /* ---------- Positions ---------- */
@@ -118,8 +119,9 @@ function placeSubtree(item) {
     item.edges = edges;
 }
 
-// Renvoie la liste des nœuds avec leur position : { node, parent, children, x, y, tangent }
-function layoutTree(nodes) {
+// Renvoie la liste des nœuds avec leur position : { node, parent, children, x, y, tangent }.
+// wither = 0 donne l'arbre avant le flétrissement (point de départ de l'animation)
+function layoutTree(nodes, wither = 1) {
     const items = new Map(nodes.map(node => [node.key, { node, parent: null, children: [], x: 0, y: 0 }]));
 
     // nodes est trié par niveau puis par parties : les enfants arrivent du plus joué au moins joué
@@ -145,17 +147,18 @@ function layoutTree(nodes) {
     }
 
     list.forEach(item => {
-        if (item !== root) bendNode(item);
+        if (item !== root) bendNode(item, wither);
     });
-    list.forEach(computeTangent);
+    list.forEach(item => computeTangent(item, wither));
 
     return list;
 }
 
 // Ondulation, puis chute et inclinaison des branches flétries.
 // La phase varie peu d'une abscisse à l'autre : les branches voisines ondulent ensemble sans se croiser
-function bendNode(item) {
-    const { level, weakness, kind } = item.node;
+function bendNode(item, wither) {
+    const { level, kind } = item.node;
+    const weakness = item.node.weakness * wither;
     const isTip = kind === "twig" && item.children.length === 0;
     const growth = Math.min(1, level / 4); // le bas de l'arbre bouge moins
     const sway = Math.sin(level * 0.75 + item.x * 0.005) * TREE_VIEW.sway * growth;
@@ -167,7 +170,7 @@ function bendNode(item) {
 
 // Direction (vecteur unitaire) de la branche au passage du nœud : elle relie le parent à l'enfant principal,
 // donc deux courbes qui se suivent se raccordent sans angle
-function computeTangent(item) {
+function computeTangent(item, wither) {
     let dx = 0;
     let dy = -1;
 
@@ -178,7 +181,7 @@ function computeTangent(item) {
 
         // Le bout d'une branche flétrie pointe vers le bas
         if (item.children.length === 0) {
-            const { weakness } = item.node;
+            const weakness = item.node.weakness * wither;
             dx += item.side * weakness * 30;
             dy += weakness * 110;
         }
@@ -247,9 +250,16 @@ function drawGrid(svg) {
     svg.append(grid);
 }
 
+// Déplace une icône, et change sa taille pendant l'animation (scale = 1 : taille normale)
+function placeBadge(badge, { x, y }, scale = 1) {
+    const resize = scale === 1 ? "" : ` scale(${scale.toFixed(3)})`;
+    badge.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})${resize}`);
+}
+
 // Icône ronde (capacité ou héros) centrée sur (x, y). Sans image, il reste le disque
 function drawBadge(x, y, radius, href, className) {
-    const badge = svgEl("g", { class: className, transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` });
+    const badge = svgEl("g", { class: className });
+    placeBadge(badge, { x, y });
     badge.append(svgEl("circle", { r: radius + 2 }));
 
     if (href) {
@@ -262,7 +272,8 @@ function drawBadge(x, y, radius, href, className) {
     return badge;
 }
 
-// Dessine l'arbre complet. tree = null : grille et racine seulement, avec un message
+// Dessine l'arbre complet. tree = null : grille et racine seulement, avec un message.
+// Renvoie ce qu'il faut à animateTree : les nœuds (avec leurs éléments path et badge), le tronc et la racine
 function drawTree(svg, hero, abilities, tree) {
     svg.replaceChildren();
     svg.setAttribute("aria-label", `Arbre de montée des capacités de ${hero.name}`);
@@ -316,6 +327,9 @@ function drawTree(svg, hero, abilities, tree) {
             title.textContent = nodeTitle(node, ability);
             badge.prepend(title);
             badges.append(badge);
+
+            item.path = branch;
+            item.badge = badge;
         }
 
         svg.append(branches, badges);
@@ -326,5 +340,8 @@ function drawTree(svg, hero, abilities, tree) {
     }
 
     // Racine : icône ronde du héros
-    svg.append(drawBadge(rootX, TREE_VIEW.rootY, TREE_VIEW.rootRadius, hero.images.icon_image_small_webp, "tree-root"));
+    const rootBadge = drawBadge(rootX, TREE_VIEW.rootY, TREE_VIEW.rootRadius, hero.images.icon_image_small_webp, "tree-root");
+    svg.append(rootBadge);
+
+    return { items, trunk, rootBadge };
 }

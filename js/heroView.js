@@ -1,84 +1,5 @@
-// Vue héros : remplit la fiche et dessine le squelette de l'arbre.
-// Les stats, les capacités et l'arbre sont des placeholders en attendant loadHero et buildTree.
-
-const SVG_NS = "http://www.w3.org/2000/svg";
-const TREE_LEVELS = 16;
-
-// Géométrie de l'arbre (unités du viewBox 880 × 1060)
-const TREE = {
-    left: 60,       // début des lignes de niveau
-    right: 860,     // fin des lignes de niveau
-    top: 60,        // niveau 16
-    bottom: 930,    // niveau 1
-    rootY: 1000     // nœud racine (icône du héros)
-};
-
-// Ordonnée d'un niveau (1 en bas, 16 en haut)
-function levelY(level) {
-    const step = (TREE.bottom - TREE.top) / (TREE_LEVELS - 1);
-    return TREE.bottom - (level - 1) * step;
-}
-
-// Crée un élément SVG avec ses attributs
-function svgEl(tag, attrs = {}) {
-    const el = document.createElementNS(SVG_NS, tag);
-    for (const [key, value] of Object.entries(attrs)) {
-        el.setAttribute(key, value);
-    }
-    return el;
-}
-
-// Squelette de l'arbre : axe des points, lignes de niveau, tronc et racine
-function drawTreeSkeleton(svg, hero) {
-    svg.replaceChildren();
-    const centerX = (TREE.left + TREE.right) / 2;
-
-    // Lignes de niveau et numéros
-    const grid = svgEl("g", { class: "tree-grid" });
-    for (let level = 1; level <= TREE_LEVELS; level++) {
-        const y = levelY(level);
-        grid.append(svgEl("line", { x1: TREE.left, x2: TREE.right, y1: y, y2: y }));
-
-        const label = svgEl("text", { x: TREE.left - 14, y: y + 4, class: "tree-level" });
-        label.textContent = level;
-        grid.append(label);
-    }
-
-    const axis = svgEl("text", {
-        x: 0, y: 0, class: "tree-axis",
-        transform: `translate(12 ${(TREE.top + TREE.bottom) / 2}) rotate(-90)`
-    });
-    axis.textContent = "POINTS";
-    grid.append(axis);
-    svg.append(grid);
-
-    // Tronc placeholder : s'arrêtera au niveau 1, en attendant les vraies branches
-    svg.append(svgEl("path", {
-        class: "tree-trunk",
-        d: `M ${centerX} 1060 L ${centerX} ${levelY(1)}`
-    }));
-
-    // Message d'attente au centre de l'arbre
-    const message = svgEl("text", { x: centerX, y: levelY(9), class: "tree-placeholder" });
-    message.textContent = "Arbre en préparation";
-    svg.append(message);
-
-    // Racine : icône ronde du héros
-    const r = 24;
-    const clipId = "tree-root-clip";
-    const defs = svgEl("defs");
-    const clip = svgEl("clipPath", { id: clipId });
-    clip.append(svgEl("circle", { cx: centerX, cy: TREE.rootY, r }));
-    defs.append(clip);
-    svg.append(defs);
-
-    svg.append(svgEl("circle", { cx: centerX, cy: TREE.rootY, r: r + 2, class: "tree-root" }));
-    svg.append(svgEl("image", {
-        href: hero.images.icon_image_small_webp,
-        x: centerX - r, y: TREE.rootY - r, width: r * 2, height: r * 2,
-        "clip-path": `url(#${clipId})`
-    }));
-}
+// Vue héros : remplit la fiche et dessine l'arbre (tree-svg.js).
+// Les stats globales sont encore des placeholders.
 
 function renderAbilities(list, abilities) {
     let html = abilities
@@ -94,8 +15,8 @@ function renderAbilities(list, abilities) {
     list.innerHTML = html;
 }
 
-// Remplit la vue avec les infos déjà disponibles dans le détail du héros
-function renderHeroView(view, hero, abilities) {
+// Remplit la vue. tree = résultat de computeTree, null si aucune donnée
+function renderHeroView(view, hero, abilities, tree) {
     view.style.setProperty("--hex", hero.colors.style_hex);
     view.style.setProperty("--rgb", hero.colors.style.join(" "));
 
@@ -112,26 +33,26 @@ function renderHeroView(view, hero, abilities) {
     const lore = hero.description?.lore ?? "Pas de description disponible.";
     let loreArray = lore.split(/<br\s*\/?>\s*<br\s*\/?>/);
     view.querySelector(".hero-lore").innerHTML = loreArray[0];
-    if (loreArray.length <= 1) {
-        view.querySelector("#extendBtn").hidden = true;
-    }
+    extendBtn.hidden = loreArray.length <= 1;
     view.querySelector(".hero-lore-extended").innerHTML = loreArray
         .slice(1)
         .map(paragraphe => `<p>${paragraphe}</p>`)
         .join("<br>");
+    toggleLore(false);
 
     renderAbilities(view.querySelector(".ability-list"), abilities);
-    drawTreeSkeleton(view.querySelector(".tree-svg"), hero);
+    drawTree(view.querySelector(".tree-svg"), hero, abilities, tree);
 
     document.title = `${hero.name} · SAE3D03`;
 }
 
 const extendBtn = document.querySelector("#extendBtn");
 const extendedLore = document.querySelector(".hero-lore-extended");
-extendBtn.addEventListener("click", () => {
-    extendedLore.classList.toggle("hidden");
-    extendBtn.textContent = "Voir moins";
-    if (extendedLore.classList.contains("hidden")) {
-        extendBtn.textContent = "Voir plus";
-    }
-});
+
+// Déplie ou replie la suite du lore (repliée à chaque changement de héros)
+function toggleLore(open) {
+    extendedLore.classList.toggle("hidden", !open);
+    extendBtn.textContent = open ? "Voir moins" : "Voir plus";
+}
+
+extendBtn.addEventListener("click", () => toggleLore(extendedLore.classList.contains("hidden")));

@@ -11,3 +11,6 @@ tools/apercu/models/
 
 # Liste complète des clips d’animation, recréée par : python3 tools/export_hero_models.py clips tous
 tools/clips.json
+
+# Données de test
+data/

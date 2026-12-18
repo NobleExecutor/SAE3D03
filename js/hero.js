@@ -5,6 +5,9 @@ function filterDesc(description) {
         .join("<br>");
 }
 
+// Arbres déjà calculés, par id de héros
+const treeCache = new Map();
+
 async function loadHero(id) {
     // Promise.all permet d'attendre la réponse des 3 requêtes avant de procéder
     const [hero, items, stats] = await Promise.all([
@@ -51,5 +54,11 @@ async function loadHero(id) {
     // Pour plus tard : utiliser une Map pour la création de l'arbre (les noeuds se reconnaîtront par ID d'abilité)
     // const abilitiesById = new Map(abilities.map(a => [a.id, a]));
 
-    return { hero, abilities, stats }; // <- ajouter abilitiesById pour la création de l'arbre
+    // L'ultime est la 4e capacité ; on la cherche par slot, car une capacité introuvable décale le tableau
+    if (!treeCache.has(id)) {
+        const ultimate = abilities.find(ability => ability.slot === 4);
+        treeCache.set(id, computeTree(stats, ultimate?.id));
+    }
+
+    return { hero, abilities, stats, tree: treeCache.get(id) };
 }

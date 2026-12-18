@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vérification de l'arbre</title>
+    <style>
+        body { max-width: 900px; margin: 40px auto; padding: 0 20px; background: #0E0F12; color: #EDE6D6; font: 15px/1.5 system-ui, sans-serif; }
+        li { margin: 4px 0; }
+        .ok::marker { content: "OK  "; color: #7BC96F; }
+        .ko::marker { content: "KO  "; color: #E5484D; }
+        .ko { color: #E5484D; }
+        pre { overflow-x: auto; }
+    </style>
+</head>
+
+<!-- Contrôle de js/tree.js, à ouvrir avec le serveur local :
+     - tools/verifier-arbre.html : échantillon data/ability-order-stats.json, comparé aux valeurs de .claude/plan-arbre.md
+     - tools/verifier-arbre.html?hero=67 : données actuelles d'un héros, contrôles généraux seulement
+     Sans échantillon, la page se rabat sur les données actuelles de Rem (79). -->
+
+<body>
+    <h1>Vérification de l'arbre</h1>
+    <p id="summary">Calcul en cours…</p>
+    <ul id="results"></ul>
+    <h2>Nœuds gardés</h2>
+    <pre id="nodes"></pre>
+
+    <script src="../js/tree.js"></script>
+    <script>
+        const SAMPLE_URL = "../data/ability-order-stats.json";
+        const API_URL = "https://api.deadlock-api.com/v1/analytics/ability-order-stats?game_mode=normal&min_matches=100&hero_id=";
+
+        // Échantillon du plan : Rem, 1 431 séquences et 928 936 parties. « Mauvais rêves » est son ultime
+        const SAMPLE_SEQUENCES = 1431;
+        const SAMPLE_MATCHES = 928936;
+        const ULTIMATE_ID = 2396527575;
+
+        // Lettre de chaque capacité (A, B, C, D), par ordre d'apparition : sur l'échantillon, ce sont celles du plan
+        const LETTERS = {};
+
+        // Parties, taux de victoire (%) et nombre de nœuds attendus, du niveau 1 au niveau 16
+        const EXPECTED_LEVELS = [
+            [928778, 47.72, 3], [928778, 47.72, 9], [928778, 47.72, 19], [928778, 47.72, 29],
+            [928778, 47.72, 39], [928674, 47.72, 75], [928528, 47.73, 81], [928203, 47.74, 158],
+            [927047, 47.77, 280], [925643, 47.80, 386], [923062, 47.85, 475], [920929, 47.89, 543],
+            [912085, 48.13, 588], [858034, 49.85, 633], [714672, 54.42, 651], [259085, 64.51, 382]
+        ];
+
+        // Séquence, parties, victoires (%), écart, joueurs, KDA, temps du build, temps de l'ultime
+        const EXPECTED_BUILDS = [
+            ["AABCCADCABCDBDBD", 31051, 65.52, 1.01, 12974, 4.77, 2360, 393],
+            ["BBAACCDBBCCDDDAA", 16995, 62.98, -1.53, 10314, 4.80, 2488, 391],
+            ["AABCCADCBACBDBDD", 16720, 65.82, 1.31, 8109, 4.67, 2370, 393],
+            ["CCABCBDABDAABDDC", 8824, 62.98, -1.53, 4142, 4.99, 2358, 387]
+        ];
+
+        // Nœud de départ, séquence du rameau, parties des nœuds successifs
+        const EXPECTED_TWIGS = [
+            ["CC", "BBAA", [170339, 135246, 135246, 106737]],
+            ["BB", "CCAC", [57528, 54261, 54261, 43336]],
+            ["CCA", "ABBD", [45782, 45782, 35339, 35339]],
+            ["BBA", "CCCD", [52732, 48915, 34984, 34984]],
+            ["AAB", "BCCD", [66258, 66258, 37680, 37534]],
+            ["AABC", "ABDC", [39015, 31498, 31498, 29772]]
+        ];
+
+        const round = (value, digits = 0) => Number(value.toFixed(digits));
+        // "root>3692321247>…" → "A…"
+        const letters = key => key.split(">").slice(1).map(id => LETTERS[id]).join("");
+
+        let failures = 0;
+
+        // Compare une valeur à celle attendue et ajoute une ligne au résultat
+        function check(label, actual, expected) {
+            const ok = JSON.stringify(actual) === JSON.stringify(expected);
+            if (!ok) failures++;
+
+            const line = document.createElement("li");
+            line.className = ok ? "ok" : "ko";
+            line.textContent = ok ? label : `${label} : ${JSON.stringify(actual)} au lieu de ${JSON.stringify(expected)}`;
+            document.querySelector("#results").append(line);
+        }
+
+        // Nombre de nœuds gardés (racine non comptée) et de rameaux
+        function countNodes(tree) {
+            const twigs = tree.nodes.filter(node => node.kind === "twig");
+            return [tree.nodes.length - 1, new Set(twigs.map(node => node.twigOf)).size];
+        }
+
+        function nameAbilities(sequences) {
+            const ids = new Set(sequences.flatMap(seq => seq.abilities));
+            [...ids].forEach((id, i) => LETTERS[id] = "ABCD"[i]);
+        }
+
+        // Contrôles valables pour n'importe quel héros
+        function checkRules(sequences, tree) {
+            const trie = [...tree.trie.values()];
+            const root = tree.trie.get("root");
+            const played = sequences.filter(seq => seq.abilities.length > 0);
+            const fullMatches = played.filter(seq => seq.abilities.length >= 16).map(seq => seq.matches).sort((a, b) => b - a);
+
+            check("Racine : total des parties sans la séquence vide", root.matches, played.reduce((sum, seq) => sum + seq.matches, 0));
+            check("Enfants ≤ parent et victoires ≤ parties, pour tous les nœuds",
+                trie.filter(n => n.wins > n.matches || n.children.reduce((sum, c) => sum + c.matches, 0) > n.matches).length, 0);
+            check("Les parties ne croissent jamais d'un niveau au suivant",
+                tree.levels.every((l, i) => i === 0 || l.matches <= tree.levels[i - 1].matches), true);
+            check("Arbre connexe : chaque parent est gardé",
+                tree.nodes.filter(n => n.parentKey !== null && !tree.nodes.some(p => p.key === n.parentKey)).length, 0);
+            if (fullMatches.length >= 4) {
+                check("Builds : les 4 séquences de 16 points les plus jouées",
+                    tree.builds.map(b => tree.trie.get(b.leafKey).matches), fullMatches.slice(0, 4));
+            }
+
+            // Cas limites
+            check("Aucune séquence exploitable : null",
+                [computeTree([]), computeTree(sequences.filter(seq => seq.abilities.length === 0))], [null, null]);
+            const short = computeTree(played.map(seq => ({ ...seq, abilities: seq.abilities.slice(0, 8) })));
+            check("Aucune séquence de 16 points : feuilles au niveau le plus profond (8)",
+                short.builds.every(b => short.trie.get(b.leafKey).level === 8), true);
+        }
+
+        // Contrôles propres à l'échantillon du plan
+        function checkSample(sequences, tree) {
+            const root = tree.trie.get("root");
+            const byPath = new Map(tree.nodes.map(node => [letters(node.key), node]));
+
+            // Trie
+            check("Trie : 4 351 nœuds", tree.trie.size - 1, 4351);
+            check("Racine : 928 778 parties", root.matches, 928778);
+            check("Niveau 1 : A, C, B", root.children.map(n => [LETTERS[n.id], n.matches]), [["A", 355218], ["C", 308763], ["B", 264797]]);
+
+            // Niveaux
+            EXPECTED_LEVELS.forEach((expected, i) => {
+                const l = tree.levels[i + 1];
+                check(`Niveau ${l.level}`, [l.matches, round(l.winrate * 100, 2), l.nodeCount], expected);
+            });
+
+            // Sélection
+            check("56 nœuds de branches complètes", tree.nodes.filter(n => n.kind === "build").length - 1, 56);
+            check("80 nœuds et 6 rameaux", countNodes(tree), [80, 6]);
+            EXPECTED_BUILDS.forEach((expected, i) => {
+                const s = getPathStats(tree, tree.builds[i].leafKey);
+                check(`Build ${i + 1}`, [
+                    s.sequence.map(id => LETTERS[id]).join(""), s.matches, round(s.winrate * 100, 2), round(s.delta, 2),
+                    s.players, round(s.kda, 2), round(s.fullTime), round(s.ultimateTime)
+                ], expected);
+            });
+            EXPECTED_TWIGS.forEach(([start, path, matches]) => {
+                const twig = tree.nodes.filter(n => n.twigOf !== null && letters(n.twigOf) === start);
+                check(`Rameau ${start} → ${path}`, [letters(twig.at(-1)?.key ?? ""), twig.map(n => n.matches)], [start + path, matches]);
+            });
+
+            // Seuils : la densité de l'arbre suit bien la configuration
+            check("Rameaux à 2 % : 92 nœuds, 9 rameaux",
+                countNodes(computeTree(sequences, ULTIMATE_ID, { ...TREE_CONFIG, twigMinShare: 0.02 })), [92, 9]);
+            check("Rameaux à 1 % et 30 % : 108 nœuds, 13 rameaux",
+                countNodes(computeTree(sequences, ULTIMATE_ID, { ...TREE_CONFIG, twigMinShare: 0.01, twigKeepRatio: 0.3 })), [108, 13]);
+
+            // Écart et épaisseur
+            const build1 = EXPECTED_BUILDS[0][0];
+            const build2 = EXPECTED_BUILDS[1][0];
+            [["A", 355218, 0.72, 16.1], [build1.slice(0, 5), 215789, 1.54, 13.1], [build1.slice(0, 13), 96231, 2.36, 9.6],
+             [build1, 31051, 1.01, 10.1], [build2, 16995, -1.53, 8.1]].forEach(([path, ...expected]) => {
+                const n = byPath.get(path);
+                check(`Style de ${path}`, n && [n.matches, round(n.delta, 2), round(n.width, 1)], expected);
+            });
+            const node2 = byPath.get(build2);
+            check("Fragilité du build 2", node2 && [round(node2.weakness, 2), node2.weak], [0.53, true]);
+            check("Écarts : 20 nœuds sous −1,5 ; 2 sous −3 ; 1 au-dessus de +3",
+                [tree.nodes.filter(n => n.weak).length, tree.nodes.filter(n => n.delta < -3).length, tree.nodes.filter(n => n.delta > 3).length],
+                [20, 2, 1]);
+        }
+
+        function showNodes(tree) {
+            console.table(tree.nodes);
+            document.querySelector("#nodes").textContent = tree.nodes
+                .map(n => `${String(n.level).padStart(2)}  ${(letters(n.key) || "racine").padEnd(16)}  ${n.kind.padEnd(5)}  ${String(n.matches).padStart(7)} parties  ${n.delta.toFixed(2).padStart(6)} pt  épaisseur ${n.width.toFixed(1)}`)
+                .join("\n");
+        }
+
+        async function loadJSON(url) {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status} sur ${url}`);
+            return response.json();
+        }
+
+        (async function run() {
+            const summary = document.querySelector("#summary");
+            const heroId = new URLSearchParams(location.search).get("hero");
+
+            try {
+                const sample = heroId ? null : await loadJSON(SAMPLE_URL).catch(() => null);
+                const sequences = sample ?? await loadJSON(API_URL + encodeURIComponent(heroId ?? 79));
+                const isSample = sequences.length === SAMPLE_SEQUENCES
+                    && sequences.reduce((sum, seq) => sum + seq.matches, 0) === SAMPLE_MATCHES;
+
+                nameAbilities(sequences);
+                const tree = computeTree(sequences, ULTIMATE_ID);
+                if (!tree) {
+                    summary.textContent = "Aucune séquence exploitable pour ce héros.";
+                    return;
+                }
+
+                checkRules(sequences, tree);
+                if (isSample) checkSample(sequences, tree);
+                showNodes(tree);
+
+                const source = sample ? "échantillon data/" : `données actuelles du héros ${heroId ?? 79}`;
+                const [nodes, twigs] = countNodes(tree);
+                summary.textContent = `${failures === 0 ? "Tous les contrôles sont OK" : `${failures} contrôle(s) en échec`} `
+                    + `(${source}, ${nodes} nœuds, ${twigs} rameaux).`
+                    + (isSample ? "" : " Valeurs du plan non comparées : ce n'est pas son échantillon.");
+            } catch (error) {
+                console.error(error);
+                summary.textContent = `Erreur : ${error.message}`;
+            }
+        })();
+    </script>
+</body>
+
+</html>

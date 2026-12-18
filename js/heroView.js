@@ -1,4 +1,5 @@
-// Vue héros : remplit la fiche, dessine l'arbre (tree-svg.js) et lance son animation (tree-animation.js).
+// Vue héros : remplit la fiche, dessine l'arbre (tree-svg.js), lance son animation (tree-animation.js)
+// et prépare la sélection des branches (tree-selection.js).
 
 function renderAbilities(list, abilities) {
     let html = abilities
@@ -54,7 +55,11 @@ function renderHeroView(view, hero, abilities, tree) {
 
     renderAbilities(view.querySelector(".ability-list"), abilities);
     renderGlobalStats(view.querySelector(".hero-stats"), tree?.totals);
-    animateTree(drawTree(view.querySelector(".tree-svg"), hero, abilities, tree));
+
+    const svg = view.querySelector(".tree-svg");
+    const drawing = drawTree(svg, hero, abilities, tree);
+    setupSelection(svg, abilities, tree, drawing.items); // avant l'animation : les zones de clic reprennent les tracés finaux
+    animateTree(drawing);
 
     document.title = `${hero.name} · SAE3D03`;
 }

@@ -218,13 +218,17 @@ function formatNumber(value, digits = 0) {
     return value.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
+// Écart signé, en points : « +1,2 pt »
+function formatDelta(delta) {
+    return `${delta < 0 ? "−" : "+"}${formatNumber(Math.abs(delta), 1)} pt`;
+}
+
 // Texte de l'infobulle d'un nœud
 function nodeTitle(node, ability) {
-    const sign = node.delta < 0 ? "−" : "+";
     return [
         `${ability?.name ?? "Capacité inconnue"} · point ${node.level}`,
         `${formatNumber(node.matches)} parties (${formatNumber(node.share * 100, 1)} % du niveau)`,
-        `${formatNumber(node.winrate * 100, 1)} % de victoires (${sign}${formatNumber(Math.abs(node.delta), 1)} pt vs moyenne du niveau)`
+        `${formatNumber(node.winrate * 100, 1)} % de victoires (${formatDelta(node.delta)} vs moyenne du niveau)`
     ].join("\n");
 }
 

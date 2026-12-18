@@ -13,6 +13,9 @@ const TREE_ANIMATION = {
 // Image demandée au navigateur : permet d'arrêter l'animation quand on change de héros
 let treeFrame = null;
 
+// Passe directement à l'état final ; sans effet si aucune animation n'est en cours
+let finishTreeAnimation = () => {};
+
 function clamp01(t) {
     return Math.min(1, Math.max(0, t));
 }
@@ -60,6 +63,7 @@ function clearGrowth(path) {
 
 function animateTree({ items, trunk, rootBadge }) {
     cancelAnimationFrame(treeFrame);
+    finishTreeAnimation = () => {};
 
     // Sans données, ou si l'utilisateur a demandé moins d'animations : l'arbre reste dans son état final
     if (items.length === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -135,11 +139,20 @@ function animateTree({ items, trunk, rootBadge }) {
 
             const progress = Math.min(1, (elapsed - growDuration) / witherDuration);
             drawWither(progress);
-            if (progress === 1) return;
+            if (progress === 1) {
+                finishTreeAnimation = () => {};
+                return;
+            }
         }
 
         treeFrame = requestAnimationFrame(nextFrame);
     }
+
+    finishTreeAnimation = () => {
+        cancelAnimationFrame(treeFrame);
+        elapsed = Infinity;
+        nextFrame(previous ?? 0);
+    };
 
     // État de départ posé tout de suite : l'arbre fini n'apparaît pas avant la première image
     drawWither(0);

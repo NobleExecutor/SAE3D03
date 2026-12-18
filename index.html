@@ -63,11 +63,11 @@
                 <header class="tree-header">
                     <h2>Ordre de montée des capacités</h2>
                     <p>16 points = toutes les capacités au maximum. 4 builds complets les plus joués, et les variantes
-                        abandonnées en rameaux courts.</p>
+                        abandonnées en rameaux courts. Clique sur une branche pour voir ses statistiques.</p>
                 </header>
 
                 <div class="tree-stage">
-                    <svg class="tree-svg" viewBox="0 0 880 1060" role="img"
+                    <svg class="tree-svg" viewBox="0 0 880 1060" role="group"
                         aria-label="Arbre de montée des capacités"></svg>
                 </div>
 
@@ -87,53 +87,94 @@
                 </div>
             </article>
 
-            <!-- Fiche du héros -->
-            <aside class="hero-sheet">
-                <div class="hero-identity">
-                    <p class="hero-eyebrow"></p>
-                    <h1 class="hero-name"></h1>
-                    <span class="hero-accent-bar"></span>
-                    <div class="char-tags hero-tags"></div>
-                </div>
+            <div class="hero-side">
+                <!-- Branche sélectionnée : affichée au clic sur une branche -->
+                <section class="branch-card" aria-live="polite" aria-label="Branche sélectionnée" hidden>
+                    <header class="branch-header">
+                        <p class="branch-eyebrow">Branche sélectionnée</p>
+                        <h2 class="branch-title"></h2>
+                        <button class="branch-close" type="button" aria-label="Fermer">×</button>
+                    </header>
 
-                <!-- Placeholder du modèle 3D : image de la carte du héros en attendant les .glb -->
-                <model-viewer
-                    class="hero-model"
-                    src=""
-                    auto-rotate
-                    rotation-per-second="20deg"
-                    auto-rotate-delay="0"
-                    ar
-                    ar-modes="webxr scene-viewer quick-look"
-                    camera-controls
-                    tone-mapping="neutral"
-                    shadow-intensity="1"
-                    autoplay>
-                </model-viewer>
+                    <ol class="branch-sequence"></ol>
 
+                    <p class="branch-winrate">
+                        <strong data-branch="winrate"></strong> de victoires
+                        <span data-branch="delta"></span>
+                    </p>
 
-                <p class="hero-lore"></p>
-                <div class="hero-lore-extended hidden"></div>
-                <p class="hero-lore" id="extendBtn">Voir plus</p>
+                    <dl class="branch-stats">
+                        <div>
+                            <dt>Parties</dt>
+                            <dd data-branch="matches"></dd>
+                        </div>
+                        <div>
+                            <dt>Joueurs</dt>
+                            <dd data-branch="players"></dd>
+                        </div>
+                        <div>
+                            <dt>KDA</dt>
+                            <dd data-branch="kda"></dd>
+                        </div>
+                        <div>
+                            <dt data-branch="fullTimeLabel"></dt>
+                            <dd data-branch="fullTime"></dd>
+                        </div>
+                        <div>
+                            <dt>Ultime</dt>
+                            <dd data-branch="ultimateTime"></dd>
+                        </div>
+                    </dl>
+                </section>
 
-                <dl class="hero-stats">
-                    <div class="hero-stat">
-                        <dt>Victoires</dt>
-                        <dd data-stat="winrate">—</dd>
+                <!-- Fiche du héros -->
+                <aside class="hero-sheet">
+                    <div class="hero-identity">
+                        <p class="hero-eyebrow"></p>
+                        <h1 class="hero-name"></h1>
+                        <span class="hero-accent-bar"></span>
+                        <div class="char-tags hero-tags"></div>
                     </div>
-                    <div class="hero-stat">
-                        <dt>Parties</dt>
-                        <dd data-stat="matches">—</dd>
-                    </div>
-                    <div class="hero-stat">
-                        <dt>Séquences</dt>
-                        <dd data-stat="sequences">—</dd>
-                    </div>
-                </dl>
 
-                <h2 class="hero-sheet-title">Compétences</h2>
-                <ol class="ability-list"></ol>
-            </aside>
+                    <!-- Placeholder du modèle 3D : image de la carte du héros en attendant les .glb -->
+                    <model-viewer
+                        class="hero-model"
+                        src=""
+                        auto-rotate
+                        rotation-per-second="20deg"
+                        auto-rotate-delay="0"
+                        ar
+                        ar-modes="webxr scene-viewer quick-look"
+                        camera-controls
+                        tone-mapping="neutral"
+                        shadow-intensity="1"
+                        autoplay>
+                    </model-viewer>
+
+
+                    <p class="hero-lore"></p>
+                    <div class="hero-lore-extended hidden"></div>
+                    <p class="hero-lore" id="extendBtn">Voir plus</p>
+
+                    <dl class="hero-stats">
+                        <div class="hero-stat">
+                            <dt>Victoires</dt>
+                            <dd data-stat="winrate">—</dd>
+                        </div>
+                        <div class="hero-stat">
+                            <dt>Parties</dt>
+                            <dd data-stat="matches">—</dd>
+                        </div>
+                        <div class="hero-stat">
+                            <dt>Séquences</dt>
+                            <dd data-stat="sequences">—</dd>
+                        </div>
+                    </dl>
+
+                    <h2 class="hero-sheet-title">Compétences</h2>
+                    <ol class="ability-list"></ol>
+                </aside>
+            </div>
         </div>
     </section>
 
@@ -152,6 +193,7 @@
     <script src="js/tree.js"></script>
     <script src="js/tree-svg.js"></script>
     <script src="js/tree-animation.js"></script>
+    <script src="js/tree-selection.js"></script>
     <script src="js/heroView.js"></script>
     <script src="js/main.js"></script>
 </body>

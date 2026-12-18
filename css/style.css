@@ -368,6 +368,44 @@ h1 {
     stroke-width: 2;
 }
 
+/* Sélection : la branche garde ses couleurs sur un halo d'accent, le reste s'efface */
+.tree-branch,
+.tree-node {
+    cursor: pointer;
+    transition: opacity .2s;
+}
+
+.has-selection :is(.tree-branch, .tree-node):not(.is-selected) {
+    opacity: .2;
+}
+
+.tree-hit-areas {
+    fill: none;
+    stroke: transparent;
+    cursor: pointer;
+}
+
+.tree-halo {
+    fill: rgb(var(--rgb) / 75%);
+    filter: blur(5px);
+    pointer-events: none;
+}
+
+.tree-halo path {
+    fill: none;
+    stroke: rgb(var(--rgb) / 75%);
+    stroke-linecap: round;
+}
+
+.tree-node:focus {
+    outline: none;
+}
+
+.tree-node:focus-visible circle {
+    stroke: var(--text-primary);
+    stroke-width: 4;
+}
+
 .tree-root circle {
     fill: var(--bg-primary);
     stroke: var(--hex);
@@ -418,6 +456,129 @@ h1 {
     height: 8px;
     background: linear-gradient(90deg, #D9544F, #E8C447, #5CB85C);
     border-radius: 4px;
+}
+
+/* -- Branche sélectionnée -- */
+
+/* Toute la hauteur de la ligne, pour que la carte reste visible quand on descend dans l'arbre.
+   overflow-anchor : l'arrivée de la carte ne doit pas faire défiler la page */
+.hero-side {
+    align-self: stretch;
+    min-width: 0;
+    overflow-anchor: none;
+}
+
+.branch-card {
+    position: sticky;
+    top: 24px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding: 20px 24px;
+    background:
+        linear-gradient(rgb(var(--rgb) / 14%), rgb(var(--rgb) / 14%)),
+        var(--bg-secondary);
+    border: 1px solid var(--hex);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
+}
+
+.branch-card[hidden] {
+    display: none;
+}
+
+.branch-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+}
+
+.branch-eyebrow {
+    color: var(--hex);
+    font-family: var(--font-label);
+    font-size: 12px;
+}
+
+.branch-title {
+    grid-column: 1;
+    font-family: var(--font-title);
+    font-size: 20px;
+    font-weight: normal;
+}
+
+.branch-close {
+    grid-area: 1 / 2 / 3 / 3;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--text-primary);
+    font: 20px/1 var(--font-body);
+    cursor: pointer;
+}
+
+.branch-close:hover,
+.branch-close:focus-visible {
+    border-color: var(--hex);
+}
+
+/* Ordre des points : 8 icônes par ligne */
+.branch-sequence {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.branch-sequence img {
+    display: block;
+    width: 28px;
+    height: 28px;
+    background-color: var(--bg-primary);
+    border-radius: 50%;
+}
+
+.branch-winrate {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.branch-winrate strong {
+    color: var(--winrate);
+    font-size: 24px;
+}
+
+.branch-winrate span {
+    display: block;
+}
+
+.branch-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 0;
+}
+
+.branch-stats div {
+    display: flex;
+    flex-direction: column-reverse;
+}
+
+.branch-stats dd {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.branch-stats dt {
+    color: var(--text-muted);
+    font-size: 11px;
 }
 
 /* -- Fiche du héros -- */
@@ -619,6 +780,18 @@ h1 {
 @media (max-width: 1100px) {
     .hero-layout {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* La fiche passe sous l'arbre : la carte se fixe en bas de l'écran pour rester près de la branche */
+    .branch-card {
+        position: fixed;
+        inset: auto 12px 12px;
+        max-width: 480px;
+        max-height: 60vh;
+        margin: 0 auto;
+        padding: 16px;
+        gap: 10px;
+        overflow-y: auto;
     }
 }
 

@@ -220,6 +220,15 @@ function computeTree(sequences, ultimateId, config = TREE_CONFIG) {
     return { levels, builds, nodes: kept.map(flattenNode), trie, ultimateId, totals };
 }
 
+// Feuille de la branche qui passe par un nœud : le bout du rameau, ou le build le plus joué parmi ceux qui se partagent le nœud
+function getBranchLeaf(tree, key) {
+    const node = tree.nodes.find(node => node.key === key);
+
+    return node.kind === "twig"
+        ? tree.nodes.findLast(other => other.twigOf === node.twigOf).key // un seul rameau par nœud de départ
+        : tree.builds.find(build => build.index === node.builds[0]).leafKey;
+}
+
 // Statistiques d'une branche, de la racine au nœud key (carte « Branche sélectionnée »)
 function getPathStats(tree, key) {
     const end = tree.trie.get(key);

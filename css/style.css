@@ -250,15 +250,6 @@ h1 {
     margin: 0 auto;
 }
 
-/* Barre haute : retour à gauche, filtres à droite */
-.hero-topbar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-}
-
 .back-link {
     color: var(--hex);
     font-size: 14px;
@@ -269,24 +260,6 @@ h1 {
 .back-link:hover,
 .back-link:focus-visible {
     text-decoration: underline;
-}
-
-.hero-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.filter-tag {
-    padding: 5px 12px;
-    background-color: rgb(var(--rgb) / 14%);
-    border: 1px solid rgb(var(--rgb) / 70%);
-    border-radius: 999px;
-    font-family: var(--font-label);
-    font-size: 12px;
 }
 
 /* Arbre à gauche, fiche de 400 px à droite */

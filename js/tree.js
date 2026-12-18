@@ -210,7 +210,14 @@ function computeTree(sequences, ultimateId, config = TREE_CONFIG) {
         { index: i + 1, leafKey: kept.findLast(node => node.builds.includes(i + 1)).key }
     ));
 
-    return { levels, builds, nodes: kept.map(flattenNode), trie, ultimateId };
+    // Stats globales du héros : toutes les séquences, pas seulement les branches dessinées
+    const totals = {
+        winrate: root.wins / root.matches,
+        matches: root.matches,
+        sequences: sequences.filter(seq => seq.abilities.length > 0).length
+    };
+
+    return { levels, builds, nodes: kept.map(flattenNode), trie, ultimateId, totals };
 }
 
 // Statistiques d'une branche, de la racine au nœud key (carte « Branche sélectionnée »)

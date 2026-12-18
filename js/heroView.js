@@ -1,5 +1,4 @@
-// Vue héros : remplit la fiche et dessine l'arbre (tree-svg.js).
-// Les stats globales sont encore des placeholders.
+// Vue héros : remplit la fiche, dessine l'arbre (tree-svg.js) et lance son animation (tree-animation.js).
 
 function renderAbilities(list, abilities) {
     let html = abilities
@@ -13,6 +12,19 @@ function renderAbilities(list, abilities) {
                     </li>`
     ).join("");
     list.innerHTML = html;
+}
+
+// Stats globales du héros. totals = undefined si aucune donnée : les tuiles affichent un tiret
+function renderGlobalStats(list, totals) {
+    const values = {
+        winrate: totals && `${formatNumber(totals.winrate * 100, 1)} %`,
+        matches: totals && formatNumber(totals.matches),
+        sequences: totals && formatNumber(totals.sequences)
+    };
+
+    for (const [name, value] of Object.entries(values)) {
+        list.querySelector(`[data-stat="${name}"]`).textContent = value ?? "—";
+    }
 }
 
 // Remplit la vue. tree = résultat de computeTree, null si aucune donnée
@@ -41,7 +53,8 @@ function renderHeroView(view, hero, abilities, tree) {
     toggleLore(false);
 
     renderAbilities(view.querySelector(".ability-list"), abilities);
-    drawTree(view.querySelector(".tree-svg"), hero, abilities, tree);
+    renderGlobalStats(view.querySelector(".hero-stats"), tree?.totals);
+    animateTree(drawTree(view.querySelector(".tree-svg"), hero, abilities, tree));
 
     document.title = `${hero.name} · SAE3D03`;
 }

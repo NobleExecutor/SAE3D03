@@ -23,7 +23,7 @@ async function route() {
         const heroInfo = await loadHero(match[1]);
         if (routeId !== currentRoute) return; // une autre navigation a pris le relais
 
-        renderHeroView(heroView, heroInfo.hero, heroInfo.abilities);
+        renderHeroView(heroView, heroInfo.hero, heroInfo.abilities, heroInfo.tree);
         landing.hidden = true;
         heroView.hidden = false;
         window.scrollTo(0, 0);

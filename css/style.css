@@ -357,13 +357,24 @@ h1 {
     stroke-width: 24;
 }
 
-.tree-root {
+/* La couleur (taux de victoire) et l'épaisseur (popularité) viennent de tree-svg.js */
+.tree-branch {
+    fill: none;
+    stroke-linecap: round;
+}
+
+.tree-node circle {
+    fill: var(--bg-primary);
+    stroke-width: 2;
+}
+
+.tree-root circle {
     fill: var(--bg-primary);
     stroke: var(--hex);
     stroke-width: 3;
 }
 
-.tree-placeholder {
+.tree-message {
     fill: var(--text-muted);
     font-family: var(--font-label);
     font-size: 16px;
@@ -607,7 +618,7 @@ h1 {
 
 @media (max-width: 1100px) {
     .hero-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -638,5 +649,14 @@ h1 {
     .tree-panel,
     .hero-sheet {
         padding: 16px;
+    }
+
+    /* L'arbre garde une taille lisible et défile horizontalement */
+    .tree-stage {
+        overflow-x: auto;
+    }
+
+    .tree-svg {
+        width: 640px;
     }
 }
